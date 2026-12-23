@@ -1,0 +1,96 @@
+#bulk_menu_creator .accordion-section-content{
+	overflow: visible;
+}
+#bulk_menu_creator .inside{
+	margin: 0;
+}
+#bulk_menu_creator label{
+	display: block;
+}
+#bulk_menu_creator textarea{
+	position: relative;
+	z-index: 20;
+	resize: both;
+}
+#bulk-menu-error{
+	color: #d63638;
+}
+textarea.numbered{
+	width: 100%;
+	min-height: 75px;
+	margin-bottom: 10px;
+	padding: 5px 10px 5px 34px;
+	font-family: Consolas, monaco, monospace;
+	font-size: 12px;
+	line-height: 1.35;
+	tab-size: 2;
+	background: #fff url(lines.png) 0 -5px no-repeat;
+	background-attachment: local;
+}
+
+#menu-to-edit :is(.quick-delete,.quick-copy){
+	position: relative;
+	display: inline-block;
+	vertical-align: text-bottom;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #a00;
+	cursor: pointer;
+	opacity: 0;
+}
+#menu-to-edit .menu-item-handle:hover :is(.quick-delete,.quick-copy),
+#menu-to-edit :is(.quick-delete,.quick-copy):focus-visible{
+	opacity: 1;
+}
+/* separately, because older browsers don't know :has */
+#menu-to-edit .menu-item-handle:has(:focus-visible) :is(.quick-delete,.quick-copy){
+	opacity: 1;
+}
+#menu-to-edit :is(.quick-delete,.quick-copy):focus-visible{
+	border-radius: 2px;
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+#menu-to-edit :is(.quick-delete,.quick-copy):before{
+	content: "\f182";
+	font: normal 20px/1 dashicons;
+	display: block;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-decoration: none;
+}
+#menu-to-edit .quick-copy:before{
+	content: "\f105";
+	color: #2196f3;
+}
+#menu-to-edit .quick-copy{
+	margin-right: 10px;
+}
+#menu-to-edit .quick-copy .spinner{
+	position: absolute;
+	top: -4px;
+	left: -30px;
+}
+
+/* there is no hover on touch screens */
+@media (hover: none){
+	#menu-to-edit :is(.quick-delete,.quick-copy){
+		padding: 10px 6px;
+		vertical-align: middle;
+		opacity: 1;
+	}
+	#menu-to-edit .quick-copy{
+		margin-right: 0;
+	}
+	/* long names would overlap the title */
+	#menu-to-edit .item-type{
+		box-sizing: border-box;
+		max-width: 100px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		vertical-align: middle;
+	}
+}

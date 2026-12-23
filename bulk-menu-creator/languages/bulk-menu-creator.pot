@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Bulk menu creator 9.7\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 15:07+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: bulk-menu-creator\n"
+
+#: bulk-menu-creator.php:34
+msgid "Thank you for using Bulk menu creator plugin! Please, %1$scheck out our PRO version%2$s, it might interest you and make you more efficient."
+msgstr ""
+
+#: bulk-menu-creator.php:57
+msgid "PRO version"
+msgstr ""
+
+#: bulk-menu-creator.php:88
+msgid "Bulk menu"
+msgstr ""
+
+#: bulk-menu-creator.php:95
+msgid "Menu items labels"
+msgstr ""
+
+#: bulk-menu-creator.php:99
+msgid "Menu items URLs"
+msgstr ""
+
+#: bulk-menu-creator.php:102
+msgid "Generate menu items"
+msgstr ""
+
+#: bulk-menu-creator.php:104
+msgid "Some menu items were not created. Please, try it again."
+msgstr ""
+
+#: bulk-menu-creator.php:121
+msgid "Copy"
+msgstr ""
+
+#: bulk-menu-creator.php:122
+msgid "Do you also want to delete all subitems?"
+msgstr ""
+
+#: bulk-menu-creator.php:123
+msgid "Delete"
+msgstr ""

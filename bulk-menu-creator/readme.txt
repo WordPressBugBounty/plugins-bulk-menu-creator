@@ -1,10 +1,10 @@
 === Bulk menu creator ===
 Contributors: kubiq
 Donate link: https://www.paypal.me/jakubnovaksl
-Tags: menu, nav, navigation, bulk, batch, generate, remove, delete
+Tags: menu, navigation, bulk, batch, generate
 Requires at least: 4.0
-Tested up to: 6.9
-Stable tag: 9.6
+Tested up to: 7.2
+Stable tag: 9.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Create multiple menu items at once or quick delete menu item with or without all
 	<li>create multiple menu items at once</li>
 	<li>menu items are created from multiline text</li>
 	<li>you can provide menu items labels one per line</li>
-	<li>use 2 space indent to create subitem</li>
+	<li>use 2 spaces or tab indent to create subitem</li>
 	<li>you can provide menu items URLs one per line - they are automatically paired line by line</li>
 	<li>if you don't provide URLs, then hash is automatically generated for each label</li>
 	<li>quick delete menu item with or without all subitems</li>
@@ -120,6 +120,20 @@ Create multiple menu items at once or quick delete menu item with or without all
 2. Quick delete
 
 == Changelog ==
+
+= 9.7 =
+* Tested on WP 7.2
+* fix Quick copy: copied item was moved somewhere else or it disappeared in the latest WordPress versions
+* fix wrong subitems indent when there was an empty line at the end or when menu items were generated more times
+* fix Bulk menu box hidden for users that opened Menus for the first time after plugin activation
+* generating is much faster, menu items are created together instead of one by one
+* labels that were not created because of some server error stay in the textarea and you can try it again
+* subitems can be created also with tab indent, eg. when you paste text from Excel or text editor
+* labels with spaces only are skipped (empty URLs still generate hash automatically)
+* automatically generated hash works also for non-latin labels
+* fix Quick delete: double click changed indent of subitems
+* Quick copy and Quick delete buttons work also with keyboard, screen readers and touch screens
+* Slovak translation completed
 
 = 9.6 =
 * Tested on WP 6.9

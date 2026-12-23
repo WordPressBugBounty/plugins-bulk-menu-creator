@@ -1,73 +1,126 @@
 jQuery(document).ready(function($){
-	var labels, urls, prevIndent = 0, indents = [];
+	// more items are created with one request, but not all of them, because amount of POST fields is limited on the server
+	const batch_size = 50;
+	const $button = $('#process_bulk_menu_fields');
+	const $spinner = $button.next('.spinner');
+	let lines = [];
+	let is_running = false;
 
-	function add_bulk_menu_item(){
-		// indenting is possible only for previously created items, so we need to create some database and set indents at the end when everything is created
-		if( prevIndent ){
-			var item = wpNavMenu.menuList.find('li').last().children('.menu-item-bar');
-			indents.push({
-				item: item,
-				indent: prevIndent
-			});
-		}
+	function get_lines(){
+		const urls = $('#bulk-menu-urls').val().split("\n");
+		return $('#bulk-menu-labels').val().split("\n").map(function( label, i ){
+			return {
+				label: label,
+				url: urls[ i ] || ''
+			};
+		}).filter(function( line ){
+			// skip empty labels
+			return line.label.trim() !== '';
+		});
+	}
 
-		if( labels.length ){
-			// make sure we will skip empty labels
-			var item_label, item_url;
-			do{
-				item_label = labels.splice( 0, 1 )[0];
-				item_url = urls.splice( 0, 1 )[0];
-			}while( labels.length && ! item_label );
-			// make sure we will skip also last empty label
-			if( item_label ){
-				// get item indent from label
-				prevIndent = Math.floor( item_label.search(/\S/) / 2 );
-				// remove spaces from label
-				item_label = item_label.trim();
-				// generate hash url if user did not enter custom url
-				if( ! item_url ){
-					item_url = '#' + sanitize_title( item_label );
-				}
-				// call WP API to create menu item
-				wpNavMenu.addLinkToMenu( item_url, item_label );
-			}else{
-				// run it again in case there is empty label at the end, to setup indents
-				add_bulk_menu_item();
-			}
-		}else{
-			// if there are no more labels we are at the end
-			// unbind JS event, so it will not run in infinite loop
-			$(document).off( 'menu-item-added', add_bulk_menu_item );
-			// hide spinner to inform user that process is done
-			$('#process_bulk_menu_fields + .spinner').removeClass('is-active');
-			// clean user inputs
-			$('#bulk-menu-labels, #bulk-menu-urls').val('');
-			// setup indentation with some little delay to be sure everything is done
-			setTimeout(function(){
-				indents.forEach(function( indentItem ){
-					for( var i = indentItem.indent; i > 0; i-- ){
-						wpNavMenu.moveMenuItem( indentItem.item, 'right' );
-					}
-				});
-			}, 250);
+	// one level is 2 spaces or 1 tab
+	function get_indent( label ){
+		const whitespace = label.match(/^\s*/)[0];
+		const tabs = whitespace.split("\t").length - 1;
+		return tabs + Math.floor( ( whitespace.length - tabs ) / 2 );
+	}
+
+	function set_depth( $item, indent ){
+		const $prev = $item.prev('.menu-item');
+		const depth = $prev.length ? Math.min( indent, $prev.menuItemDepth() + 1, wpNavMenu.options.globalMaxDepth ) : 0;
+		if( depth > 0 ){
+			$item.moveHorizontally( depth, 0 );
 		}
 	}
 
-	$(document).on('click', '#process_bulk_menu_fields', function(event){
+	function finish( is_error ){
+		is_running = false;
+		// hide spinner to inform user that process is done
+		$spinner.removeClass('is-active');
+		$button.prop( 'disabled', false );
+		$('#bulk-menu-error').toggleClass( 'hidden', ! is_error );
+		// clean user inputs or keep there only lines that were not created
+		$('#bulk-menu-labels').val( lines.map( line => line.label ).join("\n") );
+		$('#bulk-menu-urls').val( lines.map( line => line.url ).join("\n") );
+	}
+
+	function add_next_items(){
+		if( ! lines.length ){
+			finish( false );
+			return;
+		}
+
+		const batch = lines.slice( 0, batch_size );
+		const items = {};
+		batch.forEach(function( line, i ){
+			const label = line.label.trim();
+			items[ - 1 - i ] = {
+				'menu-item-type': 'custom',
+				// generate hash url if user did not enter custom url
+				'menu-item-url': line.url.trim() || '#' + sanitize_title( label ),
+				'menu-item-title': label
+			};
+		});
+
+		// call WP API to create menu items
+		wpNavMenu.addItemToMenu( items, function( markup ){
+			const $items = markup.indexOf('<li') === -1 ? $() : $( markup ).filter('li.menu-item');
+			if( ! $items.length ){
+				finish( true );
+				return;
+			}
+
+			wpNavMenu.addMenuItemToBottom( $items );
+
+			if( $items.length === batch.length ){
+				$items.each(function( i ){
+					set_depth( $(this), get_indent( batch[ i ].label ) );
+				});
+			}
+			wpNavMenu.refreshKeyboardAccessibility();
+			wpNavMenu.refreshAdvancedAccessibility();
+			if( $.fn.updateParentDropdown ){
+				$('#menu-to-edit').updateParentDropdown();
+				$('#menu-to-edit').updateOrderDropdown();
+			}
+			wpNavMenu.registerChange();
+
+			lines = lines.slice( batch_size );
+			add_next_items();
+		});
+	}
+
+	$(document).on( 'click', '#process_bulk_menu_fields', function( event ){
 		event.preventDefault();
+		if( is_running ) return;
+		lines = get_lines();
+		if( ! lines.length ) return;
+		is_running = true;
 		// show spinner to inform user that something is happening
-		$('#process_bulk_menu_fields + .spinner').addClass('is-active');
-		// get all user labels
-		labels = $('#bulk-menu-labels').val();
-		labels = labels.split("\n");
-		// get all user urls
-		urls = $('#bulk-menu-urls').val();
-		urls = urls.split("\n");
-		// bind JS event, so we can track when menu item is added
-		$(document).on( 'menu-item-added', add_bulk_menu_item );
-		// run first iteration
-		add_bulk_menu_item();
+		$spinner.addClass('is-active');
+		$button.prop( 'disabled', true );
+		$('#bulk-menu-error').addClass('hidden');
+		add_next_items();
 	});
+
+	$(document).on( 'ajaxError', function( event, xhr, settings ){
+		if( is_running && typeof settings.data === 'string' && settings.data.indexOf('action=add-menu-item') !== -1 ){
+			finish( true );
+		}
+	});
+
+	// screen readers need to know which menu item will be copied or deleted
+	function set_button_labels(){
+		$('#menu-to-edit .menu-item').each(function(){
+			const title = $(this).find('.edit-menu-item-title').val() || '';
+			$(this).find('.quick-copy').attr( 'aria-label', emi_data.bulk_copy_button + ': ' + title );
+			$(this).find('.quick-delete').attr( 'aria-label', emi_data.bulk_delete_button + ': ' + title );
+		});
+	}
+
+	$(document).on( 'bulk-menu-buttons-added', set_button_labels );
+	$(document).on( 'change', '#menu-to-edit .edit-menu-item-title', set_button_labels );
 
 	// JS version of WP sanitize_title()
 	function sanitize_title( title ){
@@ -78,7 +131,7 @@ jQuery(document).ready(function($){
 				removeAccents(
 					title.replace( /<[^>]+>/ig, '' )
 				).toLowerCase()
-				.replace(/[^\w\s-]+/g, '')
+				.replace(/[^\p{L}\p{M}\p{N}_\s-]+/gu, '')
 			)
 		);
 

@@ -38,3 +38,28 @@ msgstr "Bulk menu creator"
 #. Description of the plugin
 msgid "Create multiple menu items at once"
 msgstr "Vytvorte naraz viacero položiek v menu"
+
+#: bulk-menu-creator.php
+msgid "Copy"
+msgstr "Kopírovať"
+
+#: bulk-menu-creator.php
+msgid "Delete"
+msgstr "Vymazať"
+
+#: bulk-menu-creator.php
+msgid "Do you also want to delete all subitems?"
+msgstr "Chcete vymazať aj všetky podpoložky?"
+
+#: bulk-menu-creator.php
+msgid "Some menu items were not created. Please, try it again."
+msgstr "Niektoré položky menu neboli vytvorené. Skúste to, prosím, znova."
+
+#: bulk-menu-creator.php
+msgid "PRO version"
+msgstr "PRO verzia"
+
+#: bulk-menu-creator.php
+#, php-format
+msgid "Thank you for using Bulk menu creator plugin! Please, %1$scheck out our PRO version%2$s, it might interest you and make you more efficient."
+msgstr "Ďakujeme, že používate plugin Bulk menu creator! Pozrite si, prosím, %1$snašu PRO verziu%2$s, možno vás zaujme a zefektívni vašu prácu."

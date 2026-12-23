@@ -2,8 +2,9 @@ jQuery(document).ready(function($){
 
 	function renderQuickCopyButton(){
 		$('#menu-to-edit .menu-item').each(function( i, el ){
-			if( $(el).find('a.quick-copy').length == 0 ){
-				$('<a/>', {
+			if( $(el).find('.quick-copy').length == 0 ){
+				$('<button/>', {
+					type: 'button',
 					class: 'quick-copy',
 					title: emi_data.bulk_copy_button,
 					click: function(e){
@@ -22,6 +23,7 @@ jQuery(document).ready(function($){
 						wpNavMenu.addItemToMenu(
 							{ 0: $menuItem.getItemData() },
 							function( menuMarkup ){
+								if( menuMarkup.indexOf('<li') === -1 ) return;
 								let $afterMenuItem = $menuItem;
 								if( $menuItem.childMenuItems().length ){
 									$afterMenuItem = $menuItem.childMenuItems().last();
@@ -31,23 +33,32 @@ jQuery(document).ready(function($){
 								wpNavMenu.refreshKeyboardAccessibility();
 								wpNavMenu.refreshAdvancedAccessibility();
 								wp.a11y.speak( menus.itemAdded );
-								$(document).trigger( 'menu-item-added', [ $(menuMarkup) ] );
+								$(document).trigger( 'menu-item-added', [ $clone ] );
 
 								var clone_data = $clone.getItemData();
-								$clone.find('.menu-item-settings :is(input,textarea,select)[name^="menu-item-"]').not('[name^="menu-item-db-id["],[name^="menu-item-object-id["]').each(function( i, input ){
-									let name_parts = $(input).attr('name').split( '[' + clone_data['menu-item-db-id'] + ']' );
-									let original_input_selector = '[name^="' + name_parts[0] + '["]';
-									if( name_parts[1] ){
-										original_input_selector += '[name$="]' + name_parts[1] + '"]';
-									}
-									if( $(input).is(':checkbox') || $(input).is(':radio') ){
-										original_input_selector += '[value="' + $(input).attr('value') + '"]';
-										$(input).prop( 'checked', $menuItem.find( original_input_selector ).prop('checked') );
-									}else{
-										$(input).val( $menuItem.find( original_input_selector ).val() );
-									}
-									$(input).trigger('change');
-								});
+								$clone.find('.menu-item-settings :is(input,textarea,select)[name^="menu-item-"]')
+									// position and parent are set by WordPress, change of these fields would move the new item somewhere else
+									.not('[name^="menu-item-db-id["],[name^="menu-item-object-id["],[name^="menu-item-parent-id["],[name^="menu-item-position["],.edit-menu-item-parent,.edit-menu-item-order')
+									.each(function( i, input ){
+											let name_parts = $(input).attr('name').split( '[' + clone_data['menu-item-db-id'] + ']' );
+											let original_input_selector = '[name^="' + name_parts[0] + '["]';
+											if( name_parts[1] ){
+												original_input_selector += '[name$="]' + name_parts[1] + '"]';
+											}
+											if( $(input).is(':checkbox') || $(input).is(':radio') ){
+												original_input_selector += '[value="' + $(input).attr('value') + '"]';
+												$(input).prop( 'checked', $menuItem.find( original_input_selector ).prop('checked') );
+											}else{
+												$(input).val( $menuItem.find( original_input_selector ).val() );
+											}
+											$(input).trigger('change');
+										});
+
+								if( $.fn.updateParentDropdown ){
+									$('#menu-to-edit').updateParentDropdown();
+									$('#menu-to-edit').updateOrderDropdown();
+								}
+								wpNavMenu.registerChange();
 							},
 							function(){
 								menuItem.copying--;
@@ -62,6 +73,7 @@ jQuery(document).ready(function($){
 				.insertBefore( $(el).find('.item-controls .item-type') );
 			}
 		});
+		$(document).trigger('bulk-menu-buttons-added');
 	}
 
 	$(document).on( 'menu-item-added', renderQuickCopyButton );
